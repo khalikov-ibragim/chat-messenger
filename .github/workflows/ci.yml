@@ -37,6 +37,9 @@ jobs:
       - name: lint kubernetes manifests
         run: kubeconform -strict -summary k3s/
   onestage:
+    concurrency:
+      group: deploy-chat-messenger-${{ github.ref }}
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     steps:
       - name: Copy my repository
