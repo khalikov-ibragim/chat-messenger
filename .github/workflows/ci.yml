@@ -118,8 +118,16 @@ jobs:
           # Скачиваем недавно обновленный образ фронтенда
           kubectl set image deployment/front front=glimpl/chat-messenger-front:${GITHUB_SHA::7} -n chat-messenger
           
-          # Ждем готовности подов 
-          kubectl rollout status deployment/back -n chat-messenger --timeout=60s
-          kubectl rollout status deployment/front -n chat-messenger --timeout=60s
+          # Ждем готовности подов и откатываем при неудачном выкате
+          if ! kubectl -n chat-messenger rollout status deployment/back --timeout=120s; then
+            echo "Rollout back не удался, начинаю откат..."
+            kubectl -n chat-messenger rollout undo deployment/back
+            exit 1
+          fi
+          if ! kubectl -n chat-messenger rollout status deployment/front --timeout=120s; then
+            echo "Rollout front не удался, начинаю откат..."
+            kubectl -n chat-messenger rollout undo deployment/front
+            exit 1
+          fi
 
           
